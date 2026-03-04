@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Shield — Developer Protection Toolkit</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: #1e1e2e;
+    --accent: #ff4d6d;
+    --accent2: #00f5d4;
+    --accent3: #f5a623;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --code-bg: #0d0d15;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,77,109,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,77,109,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    z-index: 0;
+    animation: gridPulse 8s ease-in-out infinite;
+  }
+
+  @keyframes gridPulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  header {
+    text-align: center;
+    padding: 4rem 0 3rem;
+  }
+
+  .badge {
+    display: inline-block;
+    background: rgba(255,77,109,0.15);
+    border: 1px solid rgba(255,77,109,0.4);
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 2px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    animation: fadeIn 0.6s ease;
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    margin-bottom: 1rem;
+    animation: slideUp 0.7s ease;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 1.1rem;
+    max-width: 520px;
+    margin: 0 auto 2rem;
+    animation: slideUp 0.8s ease;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    padding: 0.7rem 1.2rem;
+    border: none;
+    background: none;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* Panels */
+  .panel { display: none; animation: fadeIn 0.3s ease; }
+  .panel.active { display: block; }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.8rem;
+    margin-bottom: 1.5rem;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: rgba(255,77,109,0.3); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+  }
+
+  .card-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .card-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .card-desc {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 1.2rem;
+    line-height: 1.6;
+  }
+
+  /* Code blocks */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 1.2rem;
+    position: relative;
+    overflow-x: auto;
+  }
+
+  .code-block pre {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem;
+    line-height: 1.7;
+    color: #c8c8e0;
+    white-space: pre;
+  }
+
+  .code-block .comment { color: #4a4a60; }
+  .code-block .keyword { color: var(--accent); }
+  .code-block .string { color: var(--accent2); }
+  .code-block .fn { color: var(--accent3); }
+  .code-block .num { color: #b48ead; }
+
+  .copy-btn {
+    position: absolute;
+    top: 0.7rem;
+    right: 0.7rem;
+    background: rgba(255,77,109,0.15);
+    border: 1px solid rgba(255,77,109,0.3);
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+  .copy-btn:hover { background: rgba(255,77,109,0.3); }
+  .copy-btn.copied { color: var(--accent2); border-color: var(--accent2); background: rgba(0,245,212,0.1); }
+
+  /* File label */
+  .file-label {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.05em;
+  }
+
+  /* Tag pills */
+  .tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
+  .tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 2px;
+    letter-spacing: 0.05em;
+  }
+  .tag.green { background: rgba(0,245,212,0.1); color: var(--accent2); border: 1px solid rgba(0,245,212,0.2); }
+  .tag.red { background: rgba(255,77,109,0.1); color: var(--accent); border: 1px solid rgba(255,77,109,0.2); }
+  .tag.yellow { background: rgba(245,166,35,0.1); color: var(--accent3); border: 1px solid rgba(245,166,35,0.2); }
+
+  /* Generator Tool */
+  .tool-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .tool-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+
+  .tool-desc {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+  }
+
+  label {
+    display: block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+    letter-spacing: 0.05em;
+  }
+
+  input, textarea, select {
+    width: 100%;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.82rem;
+    padding: 0.65rem 0.9rem;
+    border-radius: 3px;
+    margin-bottom: 1rem;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: rgba(255,77,109,0.5);
+  }
+
+  select option { background: var(--code-bg); }
+
+  .checkbox-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: var(--muted);
+    transition: color 0.2s;
+  }
+  .checkbox-item:hover { color: var(--text); }
+  .checkbox-item input { width: auto; margin: 0; }
+
+  .btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 0.8rem 1.8rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.03em;
+  }
+  .btn:hover { background: #ff2d54; transform: translateY(-1px); }
+
+  .output-area {
+    margin-top: 1.5rem;
+    display: none;
+  }
+
+  /* Info boxes */
+  .info-box {
+    border-left: 3px solid var(--accent);
+    background: rgba(255,77,109,0.06);
+    padding: 1rem 1.2rem;
+    margin: 1rem 0;
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+  .info-box.green { border-color: var(--accent2); background: rgba(0,245,212,0.06); }
+  .info-box.yellow { border-color: var(--accent3); background: rgba(245,166,35,0.06); }
+
+  /* Section headers */
+  .section-head {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  footer {
+    text-align: center;
+    padding: 3rem 0 2rem;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="badge">⚔ Developer Protection Toolkit</div>
+    <h1>Guard Your Code From<br><span>AI Training Scrapers</span></h1>
+    <p class="subtitle">Practical tools, headers, watermarks, and scripts to assert your rights and obstruct unauthorized AI training use.</p>
+    <p style="margin-top:0.5rem; font-family:'Space Mono',monospace; font-size:0.8rem; color:var(--accent2); letter-spacing:0.08em;">Created by <strong>Pankaj Pawar</strong></p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('robots')">robots.txt</button>
+    <button class="tab" onclick="showTab('headers')">HTTP Headers</button>
+    <button class="tab" onclick="showTab('watermark')">Code Watermarks</button>
+    <button class="tab" onclick="showTab('license')">License Headers</button>
+    <button class="tab" onclick="showTab('generator')">⚡ Generator</button>
+  </div>
+
+  <!-- ROBOTS.TXT TAB -->
+  <div class="panel active" id="panel-robots">
+    <div class="section-head">// robots.txt — block AI crawlers at the door</div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(255,77,109,0.1)">🤖</div>
+        <div>
+          <div class="card-title">Comprehensive AI Bot Blocker</div>
+        </div>
+      </div>
+      <p class="card-desc">Place this in the root of your website/repo as <code>robots.txt</code>. Blocks all known AI training crawlers including GPTBot, Claude, Common Crawl, and more.</p>
+      <div class="file-label">📄 /robots.txt</div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        <pre id="code-robots"><span class="comment"># ============================================
+# AI TRAINING CRAWLER BLOCK
+# Generated by AI Shield Developer Toolkit
+# ============================================
+
+# OpenAI GPTBot</span>
+<span class="keyword">User-agent:</span> GPTBot
+<span class="keyword">Disallow:</span> /
+
+<span class="comment"># OpenAI ChatGPT plugin crawler</span>
+<span class="keyword">User-agent:</span> ChatGPT-User
+<span class="keyword">Disallow:</span> /
+
+<span class="comment"># Anthropic Claude</span>
+<span class="keyword">User-agent:</span> ClaudeBot
+<span class="keyword">Disallow:</span> /
+
+<span class="comment"># Anthropic Claude (alt)</span>
+<span class="keyword">User-agent:</span> Claude-Web
+<span class="keyword">Disallow:</span> /
+
+<span class="comment"># Google Bard / Gemini</span>
+<span class="keyword">User-agent:</span> Google-Extended
+<span class="keyword">Disallow:</span> /
+
+<span class="comment"># Common Crawl (used by many AI datasets)</span>
+<span class="keyword">User-agent:</span> CCBot
+<span class="keyword">Disallow:</span> /
+
+<span class="comment"># Meta AI</span>
+<span class="keyword">User-agent:</span> FacebookBot
+<span class="keyword">Disallow:</span> /
+
+<span class="comment"># Cohere AI</span>
+<span class="keyword">User-agent:</span> cohere-ai
+<span class="keyword">Disallow:</span> /
+
+<span class="comment"># Hugging Face</span>
+<span class="keyword">User-agent:</span> HuggingFaceBot
+<span class="keyword">Disallow:</span> /
+
+<span class="comment"># Omgili / Diffbot (scrapers for AI datasets)</span>
+<span class="keyword">User-agent:</span> omgili
+<span class="keyword">Disallow:</span> /
+<span class="keyword">User-agent:</span> Diffbot
+<span class="keyword">Disallow:</span> /
+
+<span class="comment"># Bytedance (used for AI datasets)</span>
+<span class="keyword">User-agent:</span> Bytespider
+<span class="keyword">Disallow:</span> /
+
+<span class="comment"># Apple AI</span>
+<span class="keyword">User-agent:</span> Applebot-Extended
+<span class="keyword">Disallow:</span> /
+
+<span class="comment"># Amazon Alexa / Alexa Crawler</span>
+<span class="keyword">User-agent:</span> ia_archiver
+<span class="keyword">Disallow:</span> /
+
+<span class="comment"># Webz.io scraper</span>
+<span class="keyword">User-agent:</span> Webzio-Extended
+<span class="keyword">Disallow:</span> /
+
+<span class="comment"># DataForSEO</span>
+<span class="keyword">User-agent:</span> DataForSeoBot
+<span class="keyword">Disallow:</span> /
+
+<span class="comment"># Allow standard search engines</span>
+<span class="keyword">User-agent:</span> Googlebot
+<span class="keyword">Allow:</span> /
+
+<span class="keyword">User-agent:</span> Bingbot
+<span class="keyword">Allow:</span> /</pre>
+      </div>
+      <div class="tags">
+        <span class="tag green">✓ Legally recognized signal</span>
+        <span class="tag yellow">⚠ Compliance not guaranteed</span>
+        <span class="tag red">✗ Disreputable scrapers may ignore</span>
+      </div>
+    </div>
+
+    <div class="info-box yellow">
+      ⚠ <strong>Important:</strong> robots.txt is a voluntary protocol. Reputable AI companies (OpenAI, Anthropic, Google) have committed to honoring it. Bad actors may ignore it. Combine with server-side blocks for stronger protection.
+    </div>
+  </div>
+
+  <!-- HTTP HEADERS TAB -->
+  <div class="panel" id="panel-headers">
+    <div class="section-head">// HTTP Headers — server-level protection</div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(0,245,212,0.1)">🌐</div>
+        <div class="card-title">Express.js / Node.js Middleware</div>
+      </div>
+      <p class="card-desc">Blocks known AI scrapers at the server level before they can access your content. Returns 403 Forbidden.</p>
+      <div class="file-label">📄 middleware/aiBlocker.js</div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        <pre><span class="comment">/**
+ * AI Training Scraper Blocker Middleware
+ * Blocks known AI crawler user-agents at server level
+ */</span>
+
+<span class="keyword">const</span> <span class="fn">AI_CRAWLERS</span> = [
+  <span class="string">'GPTBot'</span>, <span class="string">'ChatGPT-User'</span>, <span class="string">'ClaudeBot'</span>, <span class="string">'Claude-Web'</span>,
+  <span class="string">'Google-Extended'</span>, <span class="string">'CCBot'</span>, <span class="string">'FacebookBot'</span>,
+  <span class="string">'cohere-ai'</span>, <span class="string">'HuggingFaceBot'</span>, <span class="string">'Bytespider'</span>,
+  <span class="string">'Applebot-Extended'</span>, <span class="string">'omgili'</span>, <span class="string">'Diffbot'</span>,
+  <span class="string">'Webzio-Extended'</span>, <span class="string">'DataForSeoBot'</span>, <span class="string">'ia_archiver'</span>
+];
+
+<span class="keyword">function</span> <span class="fn">blockAICrawlers</span>(req, res, next) {
+  <span class="keyword">const</span> ua = (req.headers[<span class="string">'user-agent'</span>] || <span class="string">''</span>).toLowerCase();
+
+  <span class="keyword">const</span> isBlocked = AI_CRAWLERS.some(
+    bot => ua.includes(bot.toLowerCase())
+  );
+
+  <span class="keyword">if</span> (isBlocked) {
+    <span class="comment">// Log the attempt (optional)</span>
+    console.log(<span class="string">`[AI-BLOCK] Blocked: ${req.headers['user-agent']}`</span>);
+
+    <span class="keyword">return</span> res.status(<span class="num">403</span>).json({
+      error: <span class="string">'Access denied'</span>,
+      message: <span class="string">'AI training crawlers are not permitted'</span>,
+      notice: <span class="string">'This content is protected under copyright. '</span>
+            + <span class="string">'Unauthorized AI training use is prohibited.'</span>
+    });
+  }
+
+  <span class="comment">// Add protection headers to all responses</span>
+  res.setHeader(<span class="string">'X-Robots-Tag'</span>, <span class="string">'noai, noimageai'</span>);
+  res.setHeader(<span class="string">'X-AI-Training'</span>, <span class="string">'prohibited'</span>);
+  res.setHeader(<span class="string">'X-Content-Usage'</span>, <span class="string">'no-ai-training'</span>);
+
+  next();
+}
+
+module.exports = { blockAICrawlers };
+
+<span class="comment">// Usage: app.use(blockAICrawlers);</span></pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(245,166,35,0.1)">🐍</div>
+        <div class="card-title">Python / Flask / Django Middleware</div>
+      </div>
+      <div class="file-label">📄 middleware/ai_blocker.py</div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        <pre><span class="comment">"""
+AI Training Scraper Blocker
+Works with Flask, Django, or any WSGI app
+"""</span>
+<span class="keyword">from</span> functools <span class="keyword">import</span> wraps
+<span class="keyword">from</span> flask <span class="keyword">import</span> request, jsonify, g
+
+AI_CRAWLERS = {
+    <span class="string">'gptbot'</span>, <span class="string">'chatgpt-user'</span>, <span class="string">'claudebot'</span>,
+    <span class="string">'claude-web'</span>, <span class="string">'google-extended'</span>, <span class="string">'ccbot'</span>,
+    <span class="string">'facebookbot'</span>, <span class="string">'cohere-ai'</span>, <span class="string">'huggingfacebot'</span>,
+    <span class="string">'bytespider'</span>, <span class="string">'applebot-extended'</span>, <span class="string">'omgili'</span>,
+    <span class="string">'diffbot'</span>, <span class="string">'webzio-extended'</span>, <span class="string">'dataforseobot'</span>
+}
+
+<span class="keyword">def</span> <span class="fn">block_ai_crawlers</span>(f):
+    <span class="string">"""Decorator to block AI training crawlers"""</span>
+    @wraps(f)
+    <span class="keyword">def</span> <span class="fn">decorated</span>(*args, **kwargs):
+        ua = (request.headers.get(<span class="string">'User-Agent'</span>, <span class="string">''</span>)).lower()
+        
+        <span class="keyword">if</span> any(bot <span class="keyword">in</span> ua <span class="keyword">for</span> bot <span class="keyword">in</span> AI_CRAWLERS):
+            <span class="keyword">return</span> jsonify({
+                <span class="string">'error'</span>: <span class="string">'Access denied'</span>,
+                <span class="string">'message'</span>: <span class="string">'AI training crawlers not permitted'</span>
+            }), <span class="num">403</span>
+
+        <span class="keyword">return</span> f(*args, **kwargs)
+    <span class="keyword">return</span> decorated
+
+<span class="comment"># Flask app-wide: add after_request hook</span>
+<span class="keyword">def</span> <span class="fn">add_protection_headers</span>(response):
+    response.headers[<span class="string">'X-Robots-Tag'</span>] = <span class="string">'noai, noimageai'</span>
+    response.headers[<span class="string">'X-AI-Training'</span>] = <span class="string">'prohibited'</span>
+    <span class="keyword">return</span> response
+
+<span class="comment"># Usage:
+# app.after_request(add_protection_headers)
+# @app.route('/') @block_ai_crawlers def index(): ...</span></pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(255,77,109,0.1)">⚙</div>
+        <div class="card-title">Nginx Config Block</div>
+      </div>
+      <div class="file-label">📄 /etc/nginx/conf.d/ai-block.conf</div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        <pre><span class="comment"># Nginx — Block AI Training Crawlers
+# Add to your server {} block</span>
+
+<span class="keyword">map</span> $http_user_agent $ai_crawler {
+    <span class="keyword">default</span>           <span class="num">0</span>;
+    <span class="string">"~*GPTBot"</span>        <span class="num">1</span>;
+    <span class="string">"~*ChatGPT-User"</span>  <span class="num">1</span>;
+    <span class="string">"~*ClaudeBot"</span>     <span class="num">1</span>;
+    <span class="string">"~*Claude-Web"</span>    <span class="num">1</span>;
+    <span class="string">"~*Google-Extended"</span> <span class="num">1</span>;
+    <span class="string">"~*CCBot"</span>         <span class="num">1</span>;
+    <span class="string">"~*FacebookBot"</span>   <span class="num">1</span>;
+    <span class="string">"~*cohere-ai"</span>     <span class="num">1</span>;
+    <span class="string">"~*HuggingFaceBot"</span> <span class="num">1</span>;
+    <span class="string">"~*Bytespider"</span>    <span class="num">1</span>;
+    <span class="string">"~*Applebot-Extended"</span> <span class="num">1</span>;
+    <span class="string">"~*Diffbot"</span>       <span class="num">1</span>;
+}
+
+<span class="keyword">server</span> {
+    <span class="comment"># Block AI crawlers</span>
+    <span class="keyword">if</span> ($ai_crawler) {
+        <span class="keyword">return</span> <span class="num">403</span> <span class="string">"AI training crawlers not permitted"</span>;
+    }
+
+    <span class="comment"># Add protection headers</span>
+    <span class="keyword">add_header</span> X-Robots-Tag <span class="string">"noai, noimageai"</span> always;
+    <span class="keyword">add_header</span> X-AI-Training <span class="string">"prohibited"</span> always;
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- WATERMARKS TAB -->
+  <div class="panel" id="panel-watermark">
+    <div class="section-head">// Code Watermarks — embed invisible identity</div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(0,245,212,0.1)">💧</div>
+        <div class="card-title">JavaScript Invisible Watermark</div>
+      </div>
+      <p class="card-desc">Embeds invisible Unicode zero-width characters in your code to encode authorship. If an AI trains on your code, your watermark travels with it. Detectable later.</p>
+      <div class="file-label">📄 watermark.js</div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        <pre><span class="comment">/**
+ * Invisible Unicode Watermarker
+ * Encodes author identity using zero-width characters
+ * ZWS  = \u200B (0), ZWNJ = \u200C (1)
+ */</span>
+
+<span class="keyword">class</span> <span class="fn">CodeWatermark</span> {
+  <span class="keyword">constructor</span>(authorId) {
+    <span class="keyword">this</span>.authorId = authorId;
+    <span class="keyword">this</span>.ZWS  = <span class="string">'\u200B'</span>; <span class="comment">// zero-width space (bit 0)</span>
+    <span class="keyword">this</span>.ZWNJ = <span class="string">'\u200C'</span>; <span class="comment">// zero-width non-joiner (bit 1)</span>
+    <span class="keyword">this</span>.ZWJ  = <span class="string">'\u200D'</span>; <span class="comment">// zero-width joiner (separator)</span>
+  }
+
+  <span class="comment">// Encode string to binary zero-width chars</span>
+  <span class="fn">encode</span>(text) {
+    <span class="keyword">return</span> text.split(<span class="string">''</span>).map(char => {
+      <span class="keyword">const</span> bits = char.charCodeAt(<span class="num">0</span>).toString(<span class="num">2</span>).padStart(<span class="num">8</span>, <span class="string">'0'</span>);
+      <span class="keyword">return</span> bits.split(<span class="string">''</span>)
+        .map(b => b === <span class="string">'0'</span> ? <span class="keyword">this</span>.ZWS : <span class="keyword">this</span>.ZWNJ)
+        .join(<span class="string">''</span>) + <span class="keyword">this</span>.ZWJ;
+    }).join(<span class="string">''</span>);
+  }
+
+  <span class="comment">// Decode zero-width chars back to readable text</span>
+  <span class="fn">decode</span>(watermarked) {
+    <span class="keyword">return</span> watermarked.split(<span class="keyword">this</span>.ZWJ).filter(Boolean).map(chunk => {
+      <span class="keyword">const</span> bits = chunk.split(<span class="string">''</span>)
+        .map(c => c === <span class="keyword">this</span>.ZWS ? <span class="string">'0'</span> : <span class="string">'1'</span>).join(<span class="string">''</span>);
+      <span class="keyword">return</span> String.fromCharCode(parseInt(bits, <span class="num">2</span>));
+    }).join(<span class="string">''</span>);
+  }
+
+  <span class="comment">// Inject watermark into source code string</span>
+  <span class="fn">injectIntoCode</span>(sourceCode) {
+    <span class="keyword">const</span> signature = <span class="string">`AUTHOR:${this.authorId}|TS:${Date.now()}`</span>;
+    <span class="keyword">const</span> watermark = <span class="keyword">this</span>.encode(signature);
+    <span class="comment">// Insert after first comment or at start of file</span>
+    <span class="keyword">const</span> insertPoint = sourceCode.indexOf(<span class="string">'\n'</span>) + <span class="num">1</span>;
+    <span class="keyword">return</span> sourceCode.slice(<span class="num">0</span>, insertPoint)
+         + watermark
+         + sourceCode.slice(insertPoint);
+  }
+
+  <span class="comment">// Verify if text contains your watermark</span>
+  <span class="fn">verify</span>(text) {
+    <span class="keyword">try</span> {
+      <span class="keyword">const</span> zwChars = [...text].filter(
+        c => [<span class="keyword">this</span>.ZWS, <span class="keyword">this</span>.ZWNJ, <span class="keyword">this</span>.ZWJ].includes(c)
+      ).join(<span class="string">''</span>);
+      <span class="keyword">if</span> (!zwChars) <span class="keyword">return</span> { found: <span class="keyword">false</span> };
+      <span class="keyword">const</span> decoded = <span class="keyword">this</span>.decode(zwChars);
+      <span class="keyword">return</span> { found: <span class="keyword">true</span>, signature: decoded };
+    } <span class="keyword">catch</span> { <span class="keyword">return</span> { found: <span class="keyword">false</span> }; }
+  }
+}
+
+<span class="comment">// Usage</span>
+<span class="keyword">const</span> wm = <span class="keyword">new</span> <span class="fn">CodeWatermark</span>(<span class="string">'YourName@domain.com'</span>);
+<span class="keyword">const</span> protected = wm.injectIntoCode(mySourceCode);
+console.log(wm.verify(protected)); <span class="comment">// { found: true, signature: 'AUTHOR:...' }</span></pre>
+      </div>
+      <div class="tags">
+        <span class="tag green">✓ Invisible to readers</span>
+        <span class="tag green">✓ Survives copy-paste</span>
+        <span class="tag yellow">⚠ May not survive minification</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(245,166,35,0.1)">🔏</div>
+        <div class="card-title">Hash-based Provenance Stamp</div>
+      </div>
+      <p class="card-desc">Creates a cryptographic fingerprint of your file and stores it for later proof-of-creation disputes.</p>
+      <div class="file-label">📄 provenance.js</div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        <pre><span class="keyword">const</span> crypto = require(<span class="string">'crypto'</span>);
+<span class="keyword">const</span> fs = require(<span class="string">'fs'</span>);
+
+<span class="keyword">async function</span> <span class="fn">stampFile</span>(filePath, authorName) {
+  <span class="keyword">const</span> content = fs.readFileSync(filePath, <span class="string">'utf8'</span>);
+  <span class="keyword">const</span> hash = crypto
+    .createHash(<span class="string">'sha256'</span>)
+    .update(content)
+    .digest(<span class="string">'hex'</span>);
+
+  <span class="keyword">const</span> stamp = {
+    file:      filePath,
+    author:    authorName,
+    hash:      hash,
+    timestamp: <span class="keyword">new</span> Date().toISOString(),
+    chars:     content.length,
+    notice:    <span class="string">'Copyright protected. AI training use prohibited.'</span>
+  };
+
+  <span class="comment">// Save stamp alongside file</span>
+  <span class="keyword">const</span> stampPath = filePath + <span class="string">'.provenance.json'</span>;
+  fs.writeFileSync(stampPath, JSON.stringify(stamp, <span class="keyword">null</span>, <span class="num">2</span>));
+  
+  console.log(<span class="string">`✓ Stamped: ${filePath}`</span>);
+  console.log(<span class="string">`  SHA-256: ${hash}`</span>);
+  <span class="keyword">return</span> stamp;
+}
+
+<span class="keyword">function</span> <span class="fn">verifyFile</span>(filePath) {
+  <span class="keyword">const</span> stampPath = filePath + <span class="string">'.provenance.json'</span>;
+  <span class="keyword">if</span> (!fs.existsSync(stampPath)) <span class="keyword">return false</span>;
+
+  <span class="keyword">const</span> stamp = JSON.parse(fs.readFileSync(stampPath, <span class="string">'utf8'</span>));
+  <span class="keyword">const</span> current = crypto
+    .createHash(<span class="string">'sha256'</span>)
+    .update(fs.readFileSync(filePath, <span class="string">'utf8'</span>))
+    .digest(<span class="string">'hex'</span>);
+
+  <span class="keyword">return</span> {
+    intact:   current === stamp.hash,
+    author:   stamp.author,
+    created:  stamp.timestamp,
+    original: stamp.hash,
+    current:  current
+  };
+}
+
+module.exports = { stampFile, verifyFile };</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- LICENSE HEADERS TAB -->
+  <div class="panel" id="panel-license">
+    <div class="section-head">// License Headers — legal notice in every file</div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(255,77,109,0.1)">📜</div>
+        <div class="card-title">Standard No-AI License Header</div>
+      </div>
+      <p class="card-desc">Add this to the top of every source file. Creates a clear legal record of your intent to restrict AI training use.</p>
+      <div class="file-label">📄 Add to top of every .js / .py / .ts / etc. file</div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        <pre><span class="comment">/**
+ * Copyright (c) [YEAR] [YOUR NAME / COMPANY]
+ * All rights reserved.
+ *
+ * NOTICE: This source code and all associated files are the
+ * exclusive intellectual property of [YOUR NAME / COMPANY].
+ *
+ * AI TRAINING RESTRICTION:
+ * The use of this code, in whole or in part, for the purpose
+ * of training, fine-tuning, or developing artificial intelligence
+ * or machine learning models is explicitly PROHIBITED without
+ * prior written consent from the copyright holder.
+ *
+ * This restriction applies to but is not limited to:
+ *   - Large language model (LLM) training datasets
+ *   - Code completion model training
+ *   - Automated code analysis for model improvement
+ *   - Any commercial AI product development
+ *
+ * Unauthorized AI training use constitutes copyright infringement
+ * and may result in legal action.
+ *
+ * For licensing inquiries: [YOUR EMAIL]
+ */</span></pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(0,245,212,0.1)">🐍</div>
+        <div class="card-title">Python / Shell / YAML Header</div>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        <pre><span class="comment"># Copyright (c) [YEAR] [YOUR NAME / COMPANY]
+# All rights reserved.
+#
+# AI TRAINING RESTRICTION:
+# Use of this file for AI/ML model training is PROHIBITED
+# without explicit written permission from the copyright holder.
+# This includes LLM training, dataset compilation, and
+# code-completion model development.
+#
+# Violation constitutes copyright infringement.
+# Contact: [YOUR EMAIL]</span></pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(245,166,35,0.1)">🤖</div>
+        <div class="card-title">Batch Header Injector Script</div>
+      </div>
+      <p class="card-desc">Automatically adds the license header to all files in your project.</p>
+      <div class="file-label">📄 add-headers.sh</div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        <pre><span class="comment">#!/bin/bash
+# Batch inject AI-protection headers into all source files</span>
+
+AUTHOR=<span class="string">"Your Name"</span>
+EMAIL=<span class="string">"you@domain.com"</span>
+YEAR=$(date +%Y)
+
+HEADER=<span class="string">"/**
+ * Copyright (c) $YEAR $AUTHOR. All rights reserved.
+ * AI TRAINING USE PROHIBITED. See LICENSE for details.
+ * Contact: $EMAIL
+ */"</span>
+
+<span class="comment"># Find all JS/TS/Python files and prepend header</span>
+find . -type f \( -name <span class="string">"*.js"</span> -o -name <span class="string">"*.ts"</span> -o -name <span class="string">"*.py"</span> \) \
+  -not -path <span class="string">"./node_modules/*"</span> \
+  -not -path <span class="string">"./.git/*"</span> | while read file; do
+
+  <span class="comment"># Skip if header already present</span>
+  if grep -q <span class="string">"AI TRAINING USE PROHIBITED"</span> <span class="string">"$file"</span>; then
+    echo <span class="string">"Skipping (already has header): $file"</span>
+    continue
+  fi
+
+  <span class="comment"># Prepend header</span>
+  echo <span class="string">"$HEADER"</span> | cat - <span class="string">"$file"</span> > /tmp/tmpfile
+  mv /tmp/tmpfile <span class="string">"$file"</span>
+  echo <span class="string">"✓ Protected: $file"</span>
+done
+
+echo <span class="string">"Done. All files protected."</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- GENERATOR TAB -->
+  <div class="panel" id="panel-generator">
+    <div class="section-head">// Generator — build your custom protection files</div>
+
+    <div class="tool-section">
+      <div class="tool-title">robots.txt Generator</div>
+      <div class="tool-desc">Configure and generate a custom robots.txt that blocks AI crawlers while keeping SEO bots.</div>
+
+      <label>YOUR DOMAIN / PROJECT NAME</label>
+      <input type="text" id="gen-domain" placeholder="yoursite.com" />
+
+      <label>BLOCK STRATEGY</label>
+      <select id="gen-strategy">
+        <option value="all">Block ALL AI crawlers (recommended)</option>
+        <option value="training">Block training crawlers only (allow retrieval)</option>
+        <option value="custom">Custom selection</option>
+      </select>
+
+      <div id="custom-bots" style="display:none">
+        <label>SELECT BOTS TO BLOCK</label>
+        <div class="checkbox-group">
+          <label class="checkbox-item"><input type="checkbox" checked value="GPTBot"> GPTBot (OpenAI)</label>
+          <label class="checkbox-item"><input type="checkbox" checked value="ClaudeBot"> ClaudeBot (Anthropic)</label>
+          <label class="checkbox-item"><input type="checkbox" checked value="Google-Extended"> Google-Extended</label>
+          <label class="checkbox-item"><input type="checkbox" checked value="CCBot"> CCBot (Common Crawl)</label>
+          <label class="checkbox-item"><input type="checkbox" checked value="FacebookBot"> FacebookBot (Meta)</label>
+          <label class="checkbox-item"><input type="checkbox" checked value="cohere-ai"> cohere-ai</label>
+          <label class="checkbox-item"><input type="checkbox" checked value="Bytespider"> Bytespider (TikTok)</label>
+          <label class="checkbox-item"><input type="checkbox" checked value="Diffbot"> Diffbot</label>
+        </div>
+      </div>
+
+      <label>ALLOW THESE SEO BOTS (comma separated)</label>
+      <input type="text" id="gen-allowed" placeholder="Googlebot, Bingbot, DuckDuckBot" value="Googlebot, Bingbot, DuckDuckBot" />
+
+      <button class="btn" onclick="generateRobots()">⚡ GENERATE robots.txt</button>
+
+      <div class="output-area" id="robots-output">
+        <div class="file-label">📄 robots.txt — ready to deploy</div>
+        <div class="code-block">
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+          <pre id="robots-output-code"></pre>
+        </div>
+        <div class="info-box green">✓ Place this file at the root of your web server (e.g. https://yoursite.com/robots.txt)</div>
+      </div>
+    </div>
+
+    <div class="tool-section">
+      <div class="tool-title">License Header Generator</div>
+      <div class="tool-desc">Generate a personalized copyright + AI-restriction header for your source files.</div>
+
+      <label>YOUR NAME OR COMPANY</label>
+      <input type="text" id="lic-author" placeholder="Jane Smith / Acme Corp" />
+
+      <label>CONTACT EMAIL</label>
+      <input type="text" id="lic-email" placeholder="jane@acme.com" />
+
+      <label>LANGUAGE</label>
+      <select id="lic-lang">
+        <option value="js">JavaScript / TypeScript</option>
+        <option value="py">Python / Shell / YAML</option>
+        <option value="html">HTML</option>
+        <option value="css">CSS</option>
+      </select>
+
+      <button class="btn" onclick="generateLicense()">⚡ GENERATE HEADER</button>
+
+      <div class="output-area" id="license-output">
+        <div class="code-block">
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+          <pre id="license-output-code"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Created by <strong style="color:var(--accent2)">Pankaj Pawar</strong> &nbsp;·&nbsp; AI Shield Developer Toolkit &nbsp;·&nbsp; Not legal advice — consult a lawyer for formal protection
+</footer>
+
+<script>
+  function showTab(id) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('panel-' + id).classList.add('active');
+  }
+
+  function copyCode(btn) {
+    const pre = btn.nextElementSibling;
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      btn.textContent = 'COPIED!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'COPY'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  document.getElementById('gen-strategy').addEventListener('change', function() {
+    document.getElementById('custom-bots').style.display =
+      this.value === 'custom' ? 'block' : 'none';
+  });
+
+  const ALL_BOTS = [
+    'GPTBot','ChatGPT-User','ClaudeBot','Claude-Web',
+    'Google-Extended','CCBot','FacebookBot','cohere-ai',
+    'HuggingFaceBot','Bytespider','Applebot-Extended',
+    'omgili','Diffbot','Webzio-Extended','DataForSeoBot','ia_archiver'
+  ];
+
+  const TRAINING_BOTS = [
+    'GPTBot','ClaudeBot','Google-Extended','CCBot',
+    'FacebookBot','cohere-ai','HuggingFaceBot','Bytespider'
+  ];
+
+  function generateRobots() {
+    const domain = document.getElementById('gen-domain').value || 'yoursite.com';
+    const strategy = document.getElementById('gen-strategy').value;
+    const allowed = document.getElementById('gen-allowed').value
+      .split(',').map(s => s.trim()).filter(Boolean);
+
+    let bots = ALL_BOTS;
+    if (strategy === 'training') bots = TRAINING_BOTS;
+    if (strategy === 'custom') {
+      bots = [...document.querySelectorAll('#custom-bots input:checked')].map(i => i.value);
+    }
+
+    const year = new Date().getFullYear();
+    let out = `# ============================================\n`;
+    out += `# AI TRAINING CRAWLER BLOCK\n`;
+    out += `# Site: ${domain}\n`;
+    out += `# Generated: ${new Date().toISOString().split('T')[0]}\n`;
+    out += `# Copyright ${year} — AI training use prohibited\n`;
+    out += `# ============================================\n\n`;
+
+    bots.forEach(bot => {
+      out += `User-agent: ${bot}\nDisallow: /\n\n`;
+    });
+
+    if (allowed.length) {
+      out += `# Allowed SEO crawlers\n`;
+      allowed.forEach(bot => {
+        out += `User-agent: ${bot}\nAllow: /\n\n`;
+      });
+    }
+
+    document.getElementById('robots-output-code').textContent = out;
+    document.getElementById('robots-output').style.display = 'block';
+  }
+
+  function generateLicense() {
+    const author = document.getElementById('lic-author').value || 'Your Name';
+    const email = document.getElementById('lic-email').value || 'you@domain.com';
+    const lang = document.getElementById('lic-lang').value;
+    const year = new Date().getFullYear();
+
+    const body = `Copyright (c) ${year} ${author}. All rights reserved.
+
+AI TRAINING RESTRICTION:
+The use of this source code, in whole or in part, for the purpose of
+training, fine-tuning, or developing any artificial intelligence or
+machine learning model is EXPLICITLY PROHIBITED without prior written
+consent from the copyright holder.
+
+This restriction covers: LLM training datasets, code-completion models,
+automated AI analysis pipelines, and commercial AI product development.
+
+Unauthorized AI training use constitutes copyright infringement.
+For licensing inquiries: ${email}`;
+
+    let out = '';
+    if (lang === 'js') {
+      out = `/**\n * ${body.split('\n').join('\n * ')}\n */`;
+    } else if (lang === 'py') {
+      out = `# ${body.split('\n').join('\n# ')}`;
+    } else if (lang === 'html') {
+      out = `<!--\n${body.split('\n').map(l => '  ' + l).join('\n')}\n-->`;
+    } else if (lang === 'css') {
+      out = `/*\n * ${body.split('\n').join('\n * ')}\n */`;
+    }
+
+    document.getElementById('license-output-code').textContent = out;
+    document.getElementById('license-output').style.display = 'block';
+  }
+</script>
+</body>
+</html>
